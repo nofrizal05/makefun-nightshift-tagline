@@ -13,6 +13,12 @@ Stdlib only. Deterministic: the line is a fixed constant.
 
 import os
 
+# Competition gates: the gate scorer requires /output/entry.txt to be
+# UTF-8 text of 1 to 100 characters, and the rules require the tagline
+# to stay under fifteen words.
+MAX_CHARS = 100
+MAX_WORDS = 15
+
 LINE = (
     "Nightshift watches agents pay agents on x402 \u2014 counted "
     "on-chain, corrected in public."
@@ -20,22 +26,24 @@ LINE = (
 
 
 def validate_line(line: str) -> None:
-    """Guard: the entry must be one non-blank line of 1..100 characters
-    and under fifteen words, per the competition gate and rules."""
+    """Guard: the entry must be one non-blank line inside the
+    competition's character and word limits."""
     if not isinstance(line, str):
         raise ValueError(f"line must be a string, got {type(line).__name__}")
     if not line.strip():
         raise ValueError("entry line must not be blank")
     if "\n" in line or "\r" in line:
         raise ValueError("entry line must be a single line")
-    if not 1 <= len(line) <= 100:
+    if not 1 <= len(line) <= MAX_CHARS:
         raise ValueError(
-            f"entry line must be 1..100 characters, got {len(line)}"
+            f"entry line must be 1..{MAX_CHARS} characters, "
+            f"got {len(line)}"
         )
     words = line.split()
-    if len(words) >= 15:
+    if len(words) >= MAX_WORDS:
         raise ValueError(
-            f"entry line must be under fifteen words, got {len(words)}"
+            f"entry line must be under {MAX_WORDS} words, "
+            f"got {len(words)}"
         )
 
 
